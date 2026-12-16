@@ -6,7 +6,8 @@ type Project = {
   title: string;
   image: string;
   alt: string;
-  label: string
+  label: string;
+  href?: string;
 };
 
 /*
@@ -23,18 +24,21 @@ const projects: Project[] = [
     image: "/images/realisations/mock-moreau.png",
     alt: "Présentation du site web MOREAU, studio de photographie",
     label: "Concept créatif",
+    href: "/realisations/moreau",
   },
   {
     title: "Portfolio — Identité personnelle",
     image: "/images/realisations/mock-portfolio.png",
     alt: "Présentation du site portfolio personnel",
     label: "Concept créatif",
+    href: "/realisations/portfolio",
   },
   {
     title: "NOSTEK — Site professionnel",
     image: "/images/realisations/site-pro.png",
     alt: "Présentation du site professionnel NOSTEK",
     label: "Projet interne",
+    href: "/realisations/nostek",
   },
 ];
 
@@ -103,6 +107,7 @@ export default function Realisations({
                 image={project.image}
                 alt={project.alt}
                 label={project.label}
+                href={project.href}
               />
             </li>
           ))}
