@@ -1,180 +1,113 @@
 import RealisationCard from "./RealisationCard";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
-export default function Realisations() {
+type Project = {
+  title: string;
+  image: string;
+  alt: string;
+  label: string
+};
+
+/*
+  ICI LES PROJETS.
+
+  Ce sont des projets de DÉMONSTRATION : NOSTEK n'a pas encore de
+  réalisations clients. La mention est affichée sur chaque carte.
+  Titres à valider ; remplacez les images par de vraies maquettes
+  de vos sites quand elles seront prêtes.
+*/
+const projects: Project[] = [
+  {
+    title: "MOREAU — Studio de photographie",
+    image: "/images/realisations/mock-moreau.png",
+    alt: "Présentation du site web MOREAU, studio de photographie",
+    label: "Concept créatif",
+  },
+  {
+    title: "Portfolio — Identité personnelle",
+    image: "/images/realisations/mock-portfolio.png",
+    alt: "Présentation du site portfolio personnel",
+    label: "Concept créatif",
+  },
+  {
+    title: "NOSTEK — Site professionnel",
+    image: "/images/realisations/site-pro.png",
+    alt: "Présentation du site professionnel NOSTEK",
+    label: "Projet interne",
+  },
+];
+
+export default function Realisations({
+  cardsOnly = false,
+}: {
+  cardsOnly?: boolean;
+}) {
   return (
-    <>
-      {/* VERSION MOBILE — référence 390 px */}
-      <section
-        id="realisations"
-        className="flex w-full flex-col items-start gap-10 bg-nostek-dark px-5 py-10 lg:hidden"
-        aria-labelledby="realisations-title"
-      >
-        {/* Petit titre */}
-        <p className="font-sans text-xs leading-5 font-medium text-[#60A5FA]">
-          NOS RÉALISATIONS
-        </p>
-
-        {/* En-tête des réalisations */}
-        <div className="flex w-full flex-col items-start gap-2.5">
-          {/* Grand titre */}
-          <h2
-            id="realisations-title"
-            className="w-full font-heading text-[42px] leading-[50px] font-bold text-white"
-          >
-            Des projets concrets, pour des{" "}
-            <span className="text-[#3B82F6]">
-              résultats réels.
-            </span>
-          </h2>
-
-
-          {/* Paragraphe descriptif */}
-          <p className="w-full font-sans text-[15px] leading-6 font-normal text-[#60A5FA]">
-            Découvrez quelques exemples de sites conçus pour des
-            artisans, entreprises et indépendants.
-          </p>
-
-
-          {/* Lien vers toutes les réalisations */}
-          <a
-            href="/realisations"
-            className="
-    inline-flex
-    items-center
-    gap-1.5
-    font-sans
-    text-[15px]
-    font-semibold
-    text-[#CBD5E1]
-  "
-          >
-            <span>Voir toutes les réalisations</span>
-
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14m-6-6 6 6-6 6" />
-            </svg>
-          </a>
-
-
-        </div>
-
-
-        {/* Liste des projets */}
-        <div className="flex w-full flex-col items-center gap-2.5">
-          <RealisationCard
-            title="Restaurant Le Man"
-            image="/images/realisations/image-es1.jpg"
-            alt="Ordinateur portable avec un écran coloré"
-          />
-
-          <RealisationCard
-            title="Restaurant Le Man"
-            image="/images/realisations/image-es2.jpg"
-            alt="Ordinateur portable posé sur une table en bois"
-          />
-
-          <RealisationCard
-            title="Restaurant Le Man"
-            image="/images/realisations/image-es3.jpg"
-            alt="Espace de travail avec un ordinateur sur un bureau blanc"
-          />
-
-        </div>
-      </section>
-
-      {/* VERSION PC — référence 1440 px */}
-      <section
-        className="hidden w-full bg-[#0B0F16] px-8 py-10 lg:block xl:px-20"
-        aria-labelledby="realisations-title-pc"
-      >
-
-        {/* Petit titre PC */}
-        <p className="font-sans text-[12px] leading-5 font-medium text-[#60A5FA]">
-          NOS RÉALISATIONS
-        </p>
-
-        {/* En-tête PC : titre à gauche, description à droite */}
-        <div className="mt-10 flex w-full items-center justify-between gap-[10px]">
-          {/* Grand titre */}
-          <h2
-            id="realisations-title-pc"
-            className="w-[670px] shrink-0 font-heading text-[42px] leading-[50px] font-bold text-white"
-          >
-            Des projets concrets, pour des{" "}
-            <span className="text-[#3B82F6]">
-              résultats réels.
-            </span>
-          </h2>
-
-          {/* Description et lien */}
-          <div className="flex min-w-0 flex-1 flex-col items-start gap-6">
-            <p className="font-sans text-[15px] leading-6 text-[#60A5FA]">
-              Découvrez quelques exemples de sites conçus pour des artisans,
-              entreprises et indépendants.
+    <section
+      id={cardsOnly ? undefined : "realisations"}
+      aria-labelledby={cardsOnly ? undefined : "realisations-title"}
+      aria-label={cardsOnly ? "Liste des réalisations" : undefined}
+      className="w-full bg-nostek-dark px-5 py-10 lg:px-8 xl:px-20"
+    >
+      <div className="mx-auto max-w-[1280px]">
+        {/* Textes visibles uniquement sur l'accueil */}
+        {!cardsOnly && (
+          <>
+            {/* Petit titre */}
+            <p className="font-sans text-sm leading-5 font-medium uppercase tracking-widest text-nostek-blue lg:text-xs">
+              NOS RÉALISATIONS
             </p>
 
-            <a
-              href="/realisations"
-              className="inline-flex items-center gap-1.5 font-sans text-[15px] font-semibold text-[#CBD5E1]"
-            >
-              <span>Voir toutes les réalisations</span>
+            {/* En-tête : titre à gauche, description à droite sur ordinateur */}
+            <div className="mt-4 flex w-full flex-col items-start gap-4 lg:mt-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+              <h2
+                id="realisations-title"
+                className="w-full font-[family-name:var(--font-manrope)] text-[2rem] font-bold leading-[1.15] tracking-tight text-white sm:text-[2.25rem] lg:max-w-[670px] lg:text-[48px] lg:leading-[58px]" >
+                Découvrez ce que nous pouvons{" "}
+                Des idées qui prennent vie{" "}
+                <span className="bg-gradient-to-r from-nostek-blue to-nostek-blue-light bg-clip-text text-transparent">
+                  sur le web.
+                </span>
+              </h2>
 
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M5 12h14m-6-6 6 6-6 6" />
-              </svg>
-            </a>
-          </div>
-        </div>
+              <div className="flex flex-col items-start gap-4 lg:max-w-[360px] lg:shrink-0">
+                <p className="font-sans text-[15px] leading-6 text-blue-400">
+                  De la conception à la réalisation, découvrez notre
+                  approche du design et du développement web à travers
+                  des concepts créatifs et des projets concrets.
+                </p>
 
-        {/* Grille des réalisations PC */}
-        <div className="mt-10 grid w-full grid-cols-4 gap-[10px] [&>article]:!w-full">
-          <RealisationCard
-            title="Restaurant Le Man"
-            image="/images/realisations/image-es1.jpg"
-            alt="Ordinateur portable avec un écran coloré"
-          />
+                <Link
+                  href="/realisations"
+                  className="group inline-flex min-h-11 items-center gap-1.5 font-sans text-[15px] font-semibold text-nostek-slate transition-colors duration-300 ease-out hover:text-blue-400 active:text-nostek-blue-light focus-visible:text-blue-400 motion-reduce:transition-none"
+                >
+                  Voir toutes les réalisations
+                  <ArrowRight
+                    size={16}
+                    aria-hidden="true"
+                    className="transition-transform duration-300 ease-out group-hover:translate-x-1 group-active:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transition-none"
+                  />
+                </Link>
+              </div>
+            </div>
+          </>
+        )}
 
-          <RealisationCard
-            title="Restaurant Le Man"
-            image="/images/realisations/image-es2.jpg"
-            alt="Ordinateur portable posé sur une table en bois"
-          />
-
-          <RealisationCard
-            title="Restaurant Le Man"
-            image="/images/realisations/image-es3.jpg"
-            alt="Espace de travail avec un ordinateur sur un bureau blanc"
-          />
-
-          <RealisationCard
-            title="Restaurant Le Man"
-            image="/images/realisations/image-es1.jpg"
-            alt="Ordinateur portable avec un écran coloré"
-          />
-        </div>
-
-
-      </section>
-    </>
+        {/* Liste des projets : une colonne sur mobile, trois sur ordinateur */}
+        <ul className="mx-auto mt-8 grid max-w-[420px] gap-3 lg:mt-10 lg:max-w-none lg:grid-cols-3">
+          {projects.map((project) => (
+            <li key={project.title}>
+              <RealisationCard
+                title={project.title}
+                image={project.image}
+                alt={project.alt}
+                label={project.label}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

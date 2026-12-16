@@ -1,7 +1,14 @@
 import type { Metadata } from 'next';
-import { Inter, Manrope } from 'next/font/google';
+import { Inter, Manrope, } from 'next/font/google';
+
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
 
 import './globals.css';
+import { cn } from "@/lib/utils";
+import { siteConfig } from "@/lib/site";
+
+
 
 // Police utilisée pour les textes
 const inter = Inter({
@@ -19,19 +26,39 @@ const manrope = Manrope({
 
 // Informations génerales du site
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: {
     default: "NOSTEK - Création de sites web ",
     template: "%s | NOSTEK",
   },
-  description: "NOSTEK conçoit des sites web modernes et des solutions digitales adaptées à votre activité.",
+  description: siteConfig.description,
+  openGraph: {
+    type: "website",
+    siteName: "NOSTEK",
+    locale: "fr_FR",
+    title: "NOSTEK - Création de sites web ",
+    description: siteConfig.description,
+    url: siteConfig.url,
+    
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 // Structure commune à toutes les pages 
 export default function Rootlayout({ children, }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
-      lang="fr" className={`${inter.variable} ${manrope.variable}`}>
-      <body>{children}</body>
+      lang="fr" data-scroll-behavior="smooth" className={cn(inter.variable, manrope.variable, "font-sans")}>
+      <body>
+        <Header />
+
+        {children}
+
+        <Footer />
+      </body>
     </html>
   )
 }

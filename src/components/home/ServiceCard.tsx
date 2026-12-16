@@ -1,97 +1,237 @@
+"use client";
 
-type ServiceCardProps = {
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useId, useRef, useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from "motion/react";
+import { ArrowRight, X } from "lucide-react";
+
+export type Service = {
   title: string;
   description: string;
+  details: string;
   href: string;
-  icon: "monitor" | "cart" | "refresh" | "code";
+  image: string;
 };
 
+// Contour visible quand on navigue au clavier
+const focusClass =
+  "focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-nostek-blue-deep";
+
 export default function ServiceCard({
-  title,
-  description,
-  href,
-  icon,
-}: ServiceCardProps) {
-  return (
-    <article className="flex h-55 w-[297.5px] flex-col items-start border border-[#E2E8F0] bg-white px-5 py-2.5">
-      {/* Icône */}
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#EFF6FF]">
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#2563EB"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          {icon === "monitor" && (
-            <>
-              <rect x="3" y="3" width="18" height="14" rx="1" />
-              <path d="M9 21h6M12 17v4" />
-            </>
-          )}
+  service,
+}: {
+  service: Service;
+}) {
+  const [open, setOpen] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
-          {icon === "cart" && (
-            <>
-              <circle cx="9" cy="20" r="1" />
-              <circle cx="19" cy="20" r="1" />
-              <path d="M2 3h2l3 13h12l3-9H5" />
-            </>
-          )}
+  useEffect(() => {
+    if (!open) return;
 
-          {icon === "refresh" && (
-            <>
-              <path d="M20 7v5h-5" />
-              <path d="M4 17v-5h5" />
-              <path d="M5.5 9A7 7 0 0 1 18 6l2 1" />
-              <path d="M18.5 15A7 7 0 0 1 6 18l-2-1" />
-            </>
-          )}
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
-          {icon === "code" && (
-            <>
-              <path d="m8 7-5 5 5 5" />
-              <path d="m16 7 5 5-5 5" />
-              <path d="m14 4-4 16" />
-            </>
-          )}
-        </svg>
+    const dialog = dialogRef.current;
+    const trigger = triggerRef.current;
+    const focusableSelector =
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    const firstFocusable =
+      dialog?.querySelector<HTMLElement>(focusableSelector);
+
+    firstFocusable?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+
+      if (event.key === "Tab" && dialog) {
+        const elements = Array.from(
+          dialog.querySelectorAll<HTMLElement>(focusableSelector)
+        );
+
+        if (elements.length === 0) return;
+
+        const first = elements[0];
+        const last = elements[elements.length - 1];
+
+        if (
+          event.shiftKey &&
+          document.activeElement === first
+        ) {
+          event.preventDefault();
+          last.focus();
+        } else if (
+          !event.shiftKey &&
+          document.activeElement === last
+        ) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+      trigger?.focus();
+    };
+  }, [open]);
+
+  // Contenu visuel de la carte, partagé par le lien (mobile) et le bouton (ordinateur)
+  const cardContent = (
+    <>
+      {/* PHOTO */}
+      <div className="relative h-[100px] w-full shrink-0 overflow-hidden bg-blue-50">
+        <Image
+          src={service.image}
+          alt=""
+          fill
+          sizes="(max-width: 1023px) 300px, 25vw"
+          className="object-cover transition-transform duration-500 lg:group-hover:scale-105 motion-reduce:transition-none"
+        />
       </div>
 
-      {/* Titre */}
-      <h3 className="mt-2.5 font-heading text-sm font-semibold text-black">
-        {title}
-      </h3>
+      {/* CONTENU */}
+      <div className="flex min-h-0 w-full flex-1 flex-col px-4 py-3">
+        <h3 className="font-heading text-base font-semibold text-nostek-ink lg:text-sm">
+          {service.title}
+        </h3>
 
-      {/* Description */}
-      <p className="mt-3 font-sans text-sm leading-[21px] text-[#1F293B]">
-        {description}
-      </p>
+        <p className="mt-2 line-clamp-2 font-sans text-sm leading-5 text-slate-600 lg:text-[13px] lg:leading-[18px]">
+          {service.description}
+        </p>
+      </div>
+    </>
+  );
 
-      {/* Lien */}
-      <a
-        href={href}
-        className="mt-2.5 inline-flex items-center gap-2 font-sans text-sm font-semibold text-[#2563EB]"
-      >
-        En savoir plus
-
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
+  return (
+    <>
+      {/* CARTE FERMÉE */}
+      <article className="flex h-[220px] w-[297.5px] max-w-full shrink-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-[border-color,box-shadow] duration-300 lg:hover:border-blue-200 lg:hover:shadow-lg">
+        {/* Mobile et tablette : la carte est un lien vers la page du service */}
+        <Link
+          href={service.href}
+          aria-label={`Découvrir ${service.title}`}
+          className={`group flex h-full w-full flex-col text-left lg:hidden ${focusClass}`}
         >
-          <path d="M5 12h14m-6-6 6 6-6 6" />
-        </svg>
-      </a>
-    </article>
+          {cardContent}
+        </Link>
+
+        {/* Ordinateur : la carte ouvre la fenêtre détaillée */}
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={`Découvrir ${service.title}`}
+          className={`group hidden h-full w-full flex-col text-left lg:flex ${focusClass}`}
+        >
+          {cardContent}
+        </button>
+      </article>
+
+      {/* FENÊTRE DÉTAILLÉE */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{
+              duration: reducedMotion ? 0 : 0.2,
+            }}
+          >
+            {/* FOND SOMBRE */}
+            <button
+              type="button"
+              aria-label="Fermer la fenêtre"
+              onClick={() => setOpen(false)}
+              className="absolute inset-0 bg-nostek-dark/75 backdrop-blur-sm"
+              tabIndex={-1}
+            />
+
+            {/* CONTENU DE LA FENÊTRE */}
+            <motion.div
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={titleId}
+              initial={
+                reducedMotion
+                  ? false
+                  : { opacity: 0, y: 20 }
+              }
+              animate={{
+                opacity: 1,
+                y: 0,
+              }}
+              exit={{
+                opacity: 0,
+                y: 10,
+              }}
+              transition={{
+                duration: reducedMotion ? 0 : 0.3,
+              }}
+              className="relative z-10 max-h-[90dvh] w-full max-w-[580px] overflow-y-auto rounded-2xl bg-white shadow-2xl"
+            >
+              {/* GRANDE PHOTO */}
+              <div className="relative h-[220px] w-full overflow-hidden bg-blue-50 sm:h-[280px]">
+                <Image
+                  src={service.image}
+                  alt=""
+                  fill
+                  sizes="(max-width: 640px) 100vw, 580px"
+                  className="object-cover"
+                />
+
+                {/* FERMETURE */}
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Fermer"
+                  className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-nostek-ink shadow-md"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              {/* INFORMATIONS */}
+              <div className="flex flex-col gap-4 p-6 sm:p-8">
+                <h3
+                  id={titleId}
+                  className="font-heading text-2xl font-bold text-nostek-ink"
+                >
+                  {service.title}
+                </h3>
+
+                <p className="font-sans text-base leading-7 text-slate-600">
+                  {service.details}
+                </p>
+
+                <Link
+                  href={service.href}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-nostek-blue px-6 font-sans text-sm font-semibold text-white transition-colors hover:bg-nostek-blue-hover"
+                >
+                  Découvrir ce service
+                  <ArrowRight size={18} />
+                </Link>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

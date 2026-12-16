@@ -1,135 +1,250 @@
 
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+
+const navigationMobile = [
+  { label: "Accueil", href: "/", id: "accueil" },
+  { label: "Services", href: "/services", id: "services" },
+  {
+    label: "Réalisation",
+    href: "/realisations",
+    id: "realisations",
+  },
+  { label: "À propos", href: "/a-propos", id: "a-propos" },
+  { label: "FAQ", href: "/faq", id: "faq" },
+  { label: "Blog", href: "/blog", id: "blog" },
+  { label: "Contact", href: "/contact", id: "contact" },
+];
+
+const navigationPC = [
+  { label: "Accueil", href: "/", id: "accueil" },
+  { label: "Services", href: "/services", id: "services" },
+  {
+    label: "Réalisation",
+    href: "/realisations",
+    id: "realisations",
+  },
+  { label: "À propos", href: "/a-propos", id: "a-propos" },
+  { label: "Blog", href: "/blog", id: "blog" },
+  { label: "FAQ", href: "/faq", id: "faq" },
+  { label: "Contact", href: "/contact", id: "contact" },
+];
+
+const legalLinks = [
+  {
+    label: "Mentions légales",
+    href: "/mentions-legales",
+  },
+  {
+    label: "Politique de confidentialité",
+    href: "/politique-de-confidentialite",
+  },
+ 
+  
+];
+
+/*
+ * Sections de l'accueil suivies pendant le défilement.
+ *
+ * Les identifiants doivent correspondre aux id présents
+ * dans les sections de la page d'accueil.
+ */
+const homeSections = [
+  { id: "services", navId: "services" },
+  { id: "faq", navId: "faq" },
+];
+
 export default function Footer() {
+  const pathname = usePathname();
+
+  const [activeSection, setActiveSection] =
+    useState<string>("accueil");
+
+  /*
+   * Sur l'accueil, nous détectons la section actuellement
+   * visible dans la zone centrale de l'écran.
+   *
+   * Sur les autres pages, le chemin URL détermine
+   * directement le lien actif.
+   */
+  useEffect(() => {
+    if (pathname !== "/") {
+      return;
+    }
+
+    let frame = 0;
+
+    const updateActiveSection = () => {
+      const referenceY = window.innerHeight * 0.4;
+
+      let currentSection = "accueil";
+
+      for (const section of homeSections) {
+        const element = document.getElementById(section.id);
+
+        if (!element) continue;
+
+        const rect = element.getBoundingClientRect();
+
+        if (
+          rect.top <= referenceY &&
+          rect.bottom > referenceY
+        ) {
+          currentSection = section.navId;
+          break;
+        }
+      }
+
+      setActiveSection(currentSection);
+    };
+
+    const scheduleUpdate = () => {
+      cancelAnimationFrame(frame);
+
+      frame = requestAnimationFrame(updateActiveSection);
+    };
+
+    updateActiveSection();
+
+    window.addEventListener("scroll", scheduleUpdate, {
+      passive: true,
+    });
+
+    window.addEventListener("resize", scheduleUpdate);
+
+    return () => {
+      cancelAnimationFrame(frame);
+
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+    };
+  }, [pathname]);
+
+  /*
+   * Le lien actif dépend de la page ou de la section.
+   */
+  const isActive = (id: string) => {
+    if (pathname === "/") {
+      return activeSection === id;
+    }
+
+    return pathname === `/${id}`;
+  };
+
+  /*
+   * Styles partagés des liens de navigation.
+   *
+   * Le soulignement est créé par un pseudo-élément.
+   * Il apparaît pour le lien actif ou au survol.
+   */
+
+  const navLinkClass = (id: string) => {
+    const active = isActive(id);
+
+    return [
+      "inline-flex min-h-7 items-center",
+      "font-sans text-sm leading-7 font-medium",
+      "transition-colors duration-300 ease-out",
+      "hover:text-[#93C5FD]",
+      "active:text-[#60A5FA]",
+      "focus-visible:rounded-sm",
+      "focus-visible:outline-2",
+      "focus-visible:outline-offset-4",
+      "focus-visible:outline-[#60A5FA]",
+      "motion-reduce:transition-none",
+
+      active
+        ? "text-[#93C5FD]"
+        : "text-[#CBD5E1]",
+    ].join(" ");
+  };
+
+
+  const legalLinkClass =
+    "font-sans text-sm leading-7 font-medium text-white " +
+    "transition-colors duration-300 " +
+    "hover:text-[#93C5FD] active:text-[#60A5FA] " +
+    "focus-visible:rounded-sm focus-visible:outline-2 " +
+    "focus-visible:outline-offset-4 " +
+    "focus-visible:outline-[#60A5FA] " +
+    "motion-reduce:transition-none";
+
   return (
     <>
       {/* VERSION MOBILE — référence 390 px */}
       <footer className="flex w-full flex-col items-start bg-[#0B0F16] p-5 lg:hidden">
 
         {/* Navigation du footer */}
-        <nav aria-label="Navigation du pied de page" className="w-full pl-5">
-          {/* Logo NOSTEK */}
-          <a
+        <nav
+          aria-label="Navigation du pied de page"
+          className="w-full pl-5"
+        >
+
+          {/* Logo NOSTEK — ORDINATEUR */}
+          <Link
             href="/"
-            className="font-heading text-[22px] leading-7 font-bold text-white"
+            aria-label="NOSTEK - Accueil"
+            className="inline-flex shrink-0 items-center focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#60A5FA]"
           >
-            NOSTEK
-          </a>
+            <Image
+              src="/images/logo/logo-nostek.svg"
+              alt="NOSTEK"
+              width={160}
+              height={46}
+              className="h-10 w-auto"
+            />
+          </Link>
 
-          {/* Liens de navigation */}
+          {/* Liens de navigation mobile */}
           <div className="mt-2.5 flex flex-col items-start">
-            {/* Accueil */}
-            <a
-              href="/"
-              aria-current="page"
-              className="font-sans text-sm leading-7 font-medium text-[#93C5FD]"
-            >
-              Accueil
-            </a>
-
-            {/* Services */}
-            <a
-              href="/#services"
-              className="font-sans text-sm leading-7 font-medium text-[#CBD5E1]"
-            >
-              Services
-            </a>
-
-            {/* Réalisation */}
-            <a
-              href="/realisations"
-              className="font-sans text-sm leading-7 font-medium text-[#CBD5E1]"
-            >
-              Réalisation
-            </a>
-
-            {/* À propos */}
-            <a
-              href="/a-propos"
-              className="font-sans text-sm leading-7 font-medium text-[#CBD5E1]"
-            >
-              À propos
-            </a>
-
-            {/* FAQ */}
-            <a
-              href="/#faq"
-              className="font-sans text-sm leading-7 font-medium text-[#CBD5E1]"
-            >
-              FAQ
-            </a>
-
-            {/* Blog */}
-            <a
-              href="/blog"
-              className="font-sans text-sm leading-7 font-medium text-[#CBD5E1]"
-            >
-              Blog
-            </a>
-
-            {/* Contact */}
-            <a
-              href="/contact"
-              className="font-sans text-sm leading-6 font-medium text-white"
-            >
-              Contact
-            </a>
-
-
+            {navigationMobile.map((item) => (
+              <Link
+                key={item.id}
+                href={item.href}
+                aria-current={
+                  isActive(item.id)
+                    ? item.id === "services" ||
+                      item.id === "faq"
+                      ? "location"
+                      : "page"
+                    : undefined
+                }
+                className={navLinkClass(item.id)}
+              >
+                {item.label}
+              </Link>
+            ))}
           </div>
-
         </nav>
 
         {/* Ligne de séparation */}
         <div className="mt-[15px] w-full border-t border-[#263244]" />
 
-
         {/* Informations légales */}
         <div className="flex w-full flex-col items-center gap-2.5 px-5 py-[5px]">
-          {/* Mentions légales */}
-          <a
-            href="/mentions-legales"
-            className="font-sans text-sm leading-7 font-medium text-white"
-          >
-            Mentions légales
-          </a>
-
-          {/* Politique de confidentialité */}
-          <a
-            href="/politique-de-confidentialite"
-            className="font-sans text-sm leading-7 font-medium text-white"
-          >
-            Politique de confidentialité
-          </a>
-
-          {/* CGV */}
-          <a
-            href="/cgv"
-            className="font-sans text-sm leading-7 font-medium text-white"
-          >
-            CGV
-          </a>
-
-          {/* Cookies */}
-          <a
-            href="/cookies"
-            className="font-sans text-sm leading-7 font-medium text-white"
-          >
-            Cookies
-          </a>
+          {legalLinks.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={legalLinkClass}
+            >
+              {item.label}
+            </Link>
+          ))}
 
           {/* Copyright */}
           <p className="font-sans text-sm leading-7 font-medium text-white">
             © 2026 NOSTEK.
           </p>
 
-          {/* Tous droits réservés */}
           <p className="font-sans text-sm leading-7 font-medium text-white">
             Tous droits réservés.
           </p>
-
         </div>
-
-
       </footer>
 
       {/* VERSION PC — référence 1440 px */}
@@ -138,70 +253,46 @@ export default function Footer() {
         {/* Partie haute du Footer PC */}
         <div className="relative flex h-20 w-full items-center border-b border-[#263244] px-8 xl:px-20 2xl:px-[160px]">
 
-          {/* Logo NOSTEK */}
-          <a
+
+          {/* Logo NOSTEK — MOBILE */}
+          <Link
             href="/"
-            className="shrink-0 font-heading text-[22px] leading-7 font-bold text-white"
+            aria-label="NOSTEK - Accueil"
+            className="inline-flex items-center focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#60A5FA]"
           >
-            NOSTEK
-          </a>
+            <Image
+              src="/images/logo/logo-nostek.svg"
+              alt="NOSTEK"
+              width={140}
+              height={40}
+              className="h-auto w-[140px]"
+            />
+          </Link>
+
 
           {/* Navigation PC */}
           <nav
             aria-label="Navigation du pied de page PC"
             className="absolute left-1/2 flex -translate-x-1/2 items-center gap-4 whitespace-nowrap xl:gap-5"
           >
-            <a
-              href="/"
-              aria-current="page"
-              className="font-sans text-sm leading-7 font-medium text-[#93C5FD]"
-            >
-              Accueil
-            </a>
-
-            <a
-              href="/#services"
-              className="font-sans text-sm leading-7 font-medium text-[#CBD5E1]"
-            >
-              Services
-            </a>
-
-            <a
-              href="/realisations"
-              className="font-sans text-sm leading-7 font-medium text-[#CBD5E1]"
-            >
-              Réalisation
-            </a>
-
-            <a
-              href="/a-propos"
-              className="font-sans text-sm leading-7 font-medium text-[#CBD5E1]"
-            >
-              À propos
-            </a>
-
-            <a
-              href="/blog"
-              className="font-sans text-sm leading-7 font-medium text-[#CBD5E1]"
-            >
-              Blog
-            </a>
-
-            <a
-              href="/#faq"
-              className="font-sans text-sm leading-7 font-medium text-[#CBD5E1]"
-            >
-              FAQ
-            </a>
-
-            <a
-              href="/contact"
-              className="font-sans text-sm leading-6 font-medium text-white"
-            >
-              Contact
-            </a>
+            {navigationPC.map((item) => (
+              <Link
+                key={item.id}
+                href={item.href}
+                aria-current={
+                  isActive(item.id)
+                    ? item.id === "services" ||
+                      item.id === "faq"
+                      ? "location"
+                      : "page"
+                    : undefined
+                }
+                className={navLinkClass(item.id)}
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
-
         </div>
 
         {/* Partie basse du Footer PC */}
@@ -217,38 +308,17 @@ export default function Footer() {
             aria-label="Informations légales du pied de page"
             className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2"
           >
-            <a
-              href="/mentions-legales"
-              className="font-sans text-sm leading-7 font-medium text-white"
-            >
-              Mentions légales
-            </a>
-
-            <a
-              href="/politique-de-confidentialite"
-              className="font-sans text-sm leading-7 font-medium text-white"
-            >
-              Politique de confidentialité
-            </a>
-
-            <a
-              href="/cgv"
-              className="font-sans text-sm leading-7 font-medium text-white"
-            >
-              CGV
-            </a>
-
-            <a
-              href="/cookies"
-              className="font-sans text-sm leading-7 font-medium text-white"
-            >
-              Cookies
-            </a>
+            {legalLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={legalLinkClass}
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
-
         </div>
-
-
       </footer>
     </>
   );
