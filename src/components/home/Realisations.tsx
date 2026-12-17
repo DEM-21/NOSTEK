@@ -27,11 +27,11 @@ const projects: Project[] = [
     href: "/realisations/moreau",
   },
   {
-    title: "Portfolio — Identité personnelle",
-    image: "/images/realisations/mock-portfolio.png",
-    alt: "Présentation du site portfolio personnel",
+    title: "FLUIDE — Entreprise de plomberie",
+    image: "/images/realisations/mock-plomberie.png",
+    alt: "Présentation du site web FLUIDE, Entreprise de plomberie",
     label: "Concept créatif",
-    href: "/realisations/portfolio",
+    href: "/realisations/fluide",
   },
   {
     title: "NOSTEK — Site professionnel",
