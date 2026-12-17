@@ -12,7 +12,6 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  output: 'export',
 
   // En-têtes de sécurité envoyés avec chaque page
   async headers() {
